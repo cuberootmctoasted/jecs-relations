@@ -1,48 +1,48 @@
 import { Entity, pair } from "@rbxts/jecs";
-import { w } from "./w";
+import { world } from "./world";
 import { RRelation } from "./rRelation";
 
 export class REntity<T = unknown> {
 	public static rEntities: REntity[] = [];
 
-	private static isEntity: Entity = w.component();
+	private static isEntity: Entity = world.component();
 
-	private static strongOf: Entity = w.component();
-	private static weakOf: Entity = w.component();
+	private static strongOf: Entity = world.component();
+	private static weakOf: Entity = world.component();
 
 	private tag: Entity;
 	private component: Entity<T>;
 	private strongREntities: REntity[];
 
 	constructor(...strongREntities: REntity[]) {
-		this.tag = w.component();
-		this.component = w.component<T>();
+		this.tag = world.component();
+		this.component = world.component<T>();
 		this.strongREntities = strongREntities;
 		REntity.rEntities.push(this);
 	}
 
 	public contains(entityId: Entity): boolean {
-		return w.has(entityId, this.tag);
+		return world.has(entityId, this.tag);
 	}
 
 	public spawn(state: T, ...strongs: Entity[]): Entity {
 		assert(this.strongREntities.size() === strongs.size());
 		strongs.forEach((owner) => {
-			assert(w.has(owner, REntity.isEntity));
+			assert(world.has(owner, REntity.isEntity));
 		});
-		const entityId = w.entity();
-		w.add(entityId, REntity.isEntity);
-		w.add(entityId, this.tag);
+		const entityId = world.entity();
+		world.add(entityId, REntity.isEntity);
+		world.add(entityId, this.tag);
 		strongs.forEach((strong) => {
-			w.add(entityId, pair(REntity.weakOf, strong));
-			w.add(strong, pair(REntity.strongOf, entityId));
+			world.add(entityId, pair(REntity.weakOf, strong));
+			world.add(strong, pair(REntity.strongOf, entityId));
 		});
-		w.set(entityId, this.component, state);
+		world.set(entityId, this.component, state);
 		return entityId;
 	}
 
 	public despawn(entityId: Entity): void {
-		assert(w.has(entityId, this.tag));
+		assert(world.has(entityId, this.tag));
 		RRelation.rRelations.forEach((rRelation) => {
 			rRelation.queryMentionsOf(entityId).forEach((id) => {
 				rRelation.despawn(id);
@@ -53,22 +53,22 @@ export class REntity<T = unknown> {
 				rEntity.despawn(weak);
 			});
 		});
-		w.delete(entityId);
+		world.delete(entityId);
 	}
 
 	public get(entityId: Entity): T {
-		assert(w.has(entityId, this.tag));
-		return w.get(entityId, this.tag) as T;
+		assert(world.has(entityId, this.tag));
+		return world.get(entityId, this.tag) as T;
 	}
 
 	public set(entityId: Entity, state: T) {
-		assert(w.has(entityId, this.tag));
-		w.set(entityId, this.tag, state);
+		assert(world.has(entityId, this.tag));
+		world.set(entityId, this.tag, state);
 	}
 
 	public query(): Entity[] {
 		const entityIds: Entity[] = [];
-		for (const [entityId] of w.query(this.tag)) {
+		for (const [entityId] of world.query(this.tag)) {
 			entityIds.push(entityId);
 		}
 		return entityIds;
@@ -76,7 +76,7 @@ export class REntity<T = unknown> {
 
 	public queryStrongOf(weak: Entity): Entity[] {
 		const entityIds: Entity[] = [];
-		for (const [entityId] of w.query(pair(REntity.strongOf, weak))) {
+		for (const [entityId] of world.query(pair(REntity.strongOf, weak))) {
 			entityIds.push(entityId);
 		}
 		return entityIds;
@@ -84,7 +84,7 @@ export class REntity<T = unknown> {
 
 	public queryWeakOf(strong: Entity): Entity[] {
 		const entityIds: Entity[] = [];
-		for (const [entityId] of w.query(pair(REntity.weakOf, strong))) {
+		for (const [entityId] of world.query(pair(REntity.weakOf, strong))) {
 			entityIds.push(entityId);
 		}
 		return entityIds;

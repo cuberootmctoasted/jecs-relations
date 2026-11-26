@@ -1,11 +1,11 @@
 import { REntity } from "./rEntity";
 import { RRelation } from "./rRelation";
 
-export function sample() {
+function sample() {
 	const House = new REntity<{ size: Vector3; location: string }>();
 	const Resident = new REntity<{ name: string; height: number }>(House);
 
-	const Ownership = new RRelation(
+	const Ownership = new RRelation<{ start: number }>(
 		new Map<string, REntity>([
 			["Owner", Resident],
 			["House", House],
@@ -21,5 +21,6 @@ export function sample() {
 			["Owner", bob],
 			["House", bigHouse],
 		]),
+		{ start: 10 },
 	);
 }
